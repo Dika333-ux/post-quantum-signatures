@@ -1,0 +1,72 @@
+{
+  "attribution": {
+    "contributions": "Formulated the exact Hamming-distance third-moment statement, wrote the Lean proof (d^3 indicator expansion into diagonal, pair and triple sums, coordinate-triple symmetry via an explicit 0,1,2 -> i,j,k permutation, first-three-digit fiber grouping, and the erase-split assembly), reusing the credited second-moment bundle pr-871 as a dependency for the diagonal and pair laws, checked it compiles under Lean 4.36.0 with the pinned Mathlib and only the allowed axioms, brute-force verified the identity on small layers, evaluated the three reference parameter sets by exact integer DP and cross-checked the first two moments against the verified totals in PR #871, and performed the duplication search described in provenance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xB3fD26dB18Dc2fCeF0bE006eC1c1EAC4dbCC91f5"
+  },
+  "claim": "For every radix b, chain count v + 2 (so v >= 2), and target sum T, the exact third-moment total of the Hamming distance d(x, y) = #{i | x i != y i} over all ordered pairs of constant-sum WOTS+C layer words (digits below b, digit sum exactly T) is sum_{x,y} d(x,y)^3 = (v + 2) * (M^2 - sum_a (F a)^2) + 3 * (v + 2) * (v + 1) * sum_{a!=a', c!=c'} N(a,c) * N(a',c') + (v + 2) * (v + 1) * v * sum_{a!=a', c!=c', e!=e'} N3(a,c,e) * N3(a',c',e'), where M is the layer cardinality, F a counts layer words whose first digit is a, N(a,c) counts layer words whose first two digits are a and c, and N3(a,c,e) counts layer words whose first three digits are a, c and e. The diagonal term counts per-coordinate differences; the three pair terms count joint differences at two coordinates (each ordered pair of distinct coordinates contributes the same pair-fiber sum, with multiplicity 3 for the three ways the repeated coordinate can sit); the triple term counts joint differences at three coordinates (each ordered triple of distinct coordinates contributes the same triple-fiber sum). The diagonal and pair laws are the credited second-moment bundle pr-871, reused here as a dependency; The final assembly routes through the credited second-moment law itself (d^3 = d^2 + 2 * (pair cross terms) + (triple terms)), so the third moment is the second moment plus the new pair/triple corrections, with the second moment discharged by pr-871's result theorem directly in Contribution.result. the triple-fiber law (coordinate-triple symmetry via an explicit 0,1,2 -> i,j,k permutation, first-three-digit fiber grouping) is proved in this file. The credited statement is the third-moment law alone, so the rendered formal statement stays well inside the 32,768-byte kernel audit limit. Evaluating the proven law (independent Python DP cross-check, not a separate Lean theorem in this bundle): leanXMSS (b, chains, T) = (4, 58, 106) gives third moment 8034042778424456814680586388946162807822091526701910076350721236772928 over a layer of 323504418562481994618807509487594 words (mean distance about 42.24, variance about 10.93, third central moment about -4.92, skewness about -0.14); leanSPHINCS (4, 64, 128) gives 48939844780319548623998221663154898726780114904899324510341494315503550464 over 23195210617839120199658819909693679 words (mean about 44.71, variance about 11.98, third central moment about -4.58, skewness about -0.11); SPHINCS- C13 (8, 43, 151) gives 17418846003126444688009486779156750689159319569004750944482374772473907473752128 over 17995353684060931035998317367737524608 words (mean about 37.62, variance about 4.72, third central moment about -3.56, skewness about -0.35). The three layer sizes and the first two moments agree with the verified totals in PR #871. Encoding-layer law only: no new signature parameter set, no FORS predicate, no unforgeability or gas/byte floor claim.",
+  "dependencies": [
+    {
+      "id": "pr-871-810641ea46b1-e7cb36f35740",
+      "importance": "Without it the diagonal term, the pair-fiber sum, the layer/fiber definitions and the coordinate and coordinate-pair symmetry lemmas would all have to be restated and re-proved, which would exceed the 30,000-byte single-bundle source limit. With it, this bundle only adds what is specific to the third moment: the triple-fiber definitions, the coordinate-triple permutation and symmetry, the triple-fiber grouping, and the three-way erase-split assembly.",
+      "use": "Its layer, hamDist, fiber, pairFiber, diagTerm and pairSum definitions appear in the statement. Its proved theorems coord_sum_eq, coord_zero_sum, coord_pair_sum_eq and coord_zero_pair_sum are used in the proof for the diagonal and the three pair parts of the d^3 expansion; its permWord and pairPerm are used to build the coordinate-triple permutation. Its result theorem (the second-moment law) is applied directly in the final assembly of Contribution.result, via the identity d^3 = d^2 + 2 * (pair cross terms) + (triple terms)."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/artifacts/wots-c-hamming-distance-third-moment.json",
+    "kind": "formal",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/wots-c-hamming-distance-third-moment.json, and pnp check with --lean or hosted pnp preflight on the PR for the isolated 6-checker verification. One dependency, pr-871-810641ea46b1-e7cb36f35740 (bundle 8489dcdb5d4fa1678c60b3a11447cf0a5729514724044f6a929b67b185f15389)."
+  },
+  "kind": "lemma",
+  "limitations": "Combinatorial encoding law only: it does not prove unforgeability, a QROM bound, or any gas or byte floor, and it claims no new signature parameters. Words are modelled as digit functions on v + 2 chains (so at least two chains) with digit sum T, without hash-chain, tweak, or Merkle structure. The totals are over ordered pairs including equal pairs (distance zero). The three numeric totals are evaluations of the proven law by an independent Python DP, cross-checked against the verified layer sizes and first two moments in PR #871; they are not separate Lean theorems in this bundle. Local verification was Lean 4.36.0 compilation against pinned Mathlib oleans plus axiom check, with the credited pr-871 bundle loaded as a dependency; the production 6-checker run happens through hosted preflight or the worker.",
+  "novelty": "Credited work on this ledger proves the first moment of the Hamming distance (PR #821), the second moment and variance (pr-871, the dependency reused here), the Wiener index (PR #822), digit moments up to fourth order and kurtosis (wotsc-higher-moment-law), and the second moment of the shared-positive-digit count, but not the third moment of the Hamming distance itself over ordered layer pairs. This bundle proves that exact third-moment total for all radices, chain counts >= 2, and target sums by expanding d^3 into diagonal, pair, and triple indicator sums, coordinate-triple symmetry via an explicit permutation, and first-three-digit fiber grouping. The third central moment is negative at all three reference parameter sets (skewness about -0.14, -0.11, -0.35), so the Hamming-distance distribution over layer pairs is left-skewed: most pairs differ on slightly more than the mean number of chains, with a short tail toward fewer differences. This is the first odd-order moment of a pairwise WOTS+C distance on the ledger, complementing the even moments from PR #821 and pr-871.",
+  "prior_art": [
+    {
+      "reference": "pr-871 exact second moment of Hamming distance (dependency, credited)",
+      "relationship": "Proves the exact second-moment total sum d^2 = (v+2) * diagTerm + (v+2)(v+1) * pairSum and the mean law; this result proves the third moment, reusing its diagonal and pair laws, its layer/fiber definitions and its coordinate and coordinate-pair symmetry lemmas as a declared dependency, and adding the triple-fiber law and the three-way assembly."
+    },
+    {
+      "reference": "PR #821 pairwise-distance law (mean Hamming distance, mean L1 distance, fiber independence)",
+      "relationship": "Proves the first moment of the Hamming distance; this result proves the third moment, which needs the joint three-coordinate counts that the first moment does not."
+    },
+    {
+      "reference": "PR #822 Wiener index (total one-swap distance) of constant-sum WOTS+C layers",
+      "relationship": "Proves the exact total of posDiff, the one-swap graph distance; this result is the exact third moment of the Hamming distance, a different pairwise statistic (Hamming counts differing coordinates, posDiff sums positive digit differences)."
+    },
+    {
+      "reference": "wotsc-higher-moment-law (third- and fourth-order digit moments, kurtosis universality boundary)",
+      "relationship": "Third and fourth moments of the centered digits z_i = v*x_i - T across coordinates; this result is the third moment of the Hamming distance over word pairs, a different statistic (pairwise coordinate-difference count, not digit moments)."
+    },
+    {
+      "reference": "PR #621 Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+      "relationship": "Proves posDiff is the exact swap-graph distance; the Hamming distance studied here is the coordinate-difference count, a different metric on the same layer."
+    },
+    {
+      "reference": "shared-positive-second-moment (second moment of shared-positive-digit count)",
+      "relationship": "Second moment of a different pair statistic (shared positive digits); not the Hamming distance and not a third moment."
+    },
+    {
+      "reference": "Open PR #942 (digit-sum moment law: total, mean, second moment, variance v*c*(c+2)/12)",
+      "relationship": "Moments of the digit sum over a layer, a different object from the Hamming distance over word pairs; still open and unmerged as of 2026-12-13."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search on 2026-12-13: the credited evidence index (664 entries) and open-PR search show the Hamming-distance moment family on this ledger covers the first moment (PR #821), the second moment and variance (pr-871), digit moments up to fourth order (wotsc-higher-moment-law) and the fifth/sixth-order joint moment law rejected (PR #839), but no credited or open claim covers the third moment of the Hamming distance over ordered layer pairs. The identity was brute-force verified in Python on 7 small layers (b,v,T) = (2,1,2), (3,1,3), (2,2,3), (3,2,4), (4,1,3), (2,3,2), (3,2,2). Target verified unclaimed as of 2026-12-13 ~07:00 WIB. Search limits: PR titles, claim snippets and the evidence index, so a result buried inside a differently titled bundle could be missed; the jury related_contributions check is the backstop.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Lizhii"
+        ],
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research on 2026-12-12 (810641ea) and credited as pr-871-810641ea46b1-e7cb36f35740; Portal receipt task:1214, +300 GLP.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/871",
+        "relationship": "Extended from the second moment to the third moment, reusing its diagonal and pair laws, layer/fiber definitions and symmetry lemmas as a declared dependency; the triple-fiber law and the three-way assembly are new in this bundle.",
+        "title": "Exact second moment of Hamming distance over ordered pairs of constant-sum WOTS+C layer words"
+      }
+    ]
+  },
+  "research_direction": "WOTS+C constant-sum encoding geometry: Hamming-distance moments (mean, second, third) for leanXMSS, leanSPHINCS, and SPHINCS- layers.",
+  "schema_version": 3,
+  "title": "Exact third moment of Hamming distance over ordered pairs of constant-sum WOTS+C layer words"
+}
